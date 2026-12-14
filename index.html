@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Fireline | Wildfire Detection</title>
+  <style>
+    :root {
+      --bg: #0b1010;
+      --panel: #121b1a;
+      --panel-2: #172321;
+      --line: #293a36;
+      --text: #edf5f0;
+      --muted: #9aada5;
+      --green: #8ee0ad;
+      --green-dark: #193c2a;
+      --orange: #ffad70;
+      --red: #ff7777;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text);
+      background: radial-gradient(circle at 75% 0%, #183329 0, transparent 35%), var(--bg);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;
+    }
+    .shell { max-width: 1120px; margin: auto; padding: 28px 22px 56px; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:54px; }
+    .brand { display:flex; align-items:center; gap:12px; font-weight:750; letter-spacing:.08em; }
+    .brand-mark { width:38px; height:38px; display:grid; place-items:center; border:1px solid #456d58; border-radius:12px; color:var(--green); background:#14271e; font-size:20px; }
+    .brand small { display:block; color:var(--muted); font-size:10px; letter-spacing:.19em; font-weight:600; margin-top:3px; }
+    .status { border:1px solid var(--line); border-radius:999px; padding:8px 12px; color:var(--muted); font-size:12px; display:flex; align-items:center; gap:8px; }
+    .dot { width:7px; height:7px; border-radius:50%; background:#7e9389; }
+    .hero { max-width:760px; margin-bottom:32px; }
+    .eyebrow { color:var(--green); font-size:11px; letter-spacing:.2em; font-weight:750; text-transform:uppercase; }
+    h1 { font-size:clamp(38px, 6vw, 66px); line-height:1.02; letter-spacing:-.055em; margin:14px 0 16px; }
+    h1 span { color:var(--green); }
+    .intro { color:var(--muted); line-height:1.7; max-width:650px; font-size:15px; }
+    .layout { display:grid; grid-template-columns:1.1fr .9fr; gap:18px; align-items:stretch; }
+    .card { background:linear-gradient(145deg, rgba(23,35,33,.96), rgba(15,24,22,.96)); border:1px solid var(--line); border-radius:20px; padding:24px; box-shadow:0 18px 60px #0003; }
+    .card h2 { margin:0 0 7px; font-size:17px; letter-spacing:-.02em; }
+    .sub { color:var(--muted); font-size:13px; line-height:1.55; margin:0 0 20px; }
+    .drop {
+      min-height:300px; border:1px dashed #557266; border-radius:16px; display:flex;
+      flex-direction:column; justify-content:center; align-items:center; text-align:center;
+      padding:22px; background:#0e1715; cursor:pointer; transition:.2s; overflow:hidden;
+    }
+    .drop.drag { border-color:var(--green); background:#14251d; }
+    .drop img { max-width:100%; max-height:260px; object-fit:contain; border-radius:10px; }
+    .upload-icon { width:54px; height:54px; border-radius:17px; display:grid; place-items:center; background:#1b3428; color:var(--green); font-size:25px; margin-bottom:15px; }
+    .drop strong { font-size:15px; }
+    .drop span { color:var(--muted); font-size:12px; margin-top:8px; }
+    input[type=file] { display:none; }
+    .file-name { color:var(--green); font-size:12px; margin-top:12px; overflow-wrap:anywhere; }
+    .actions { display:flex; gap:10px; margin-top:16px; }
+    button { border:0; border-radius:11px; padding:13px 17px; font-weight:750; cursor:pointer; transition:.2s; }
+    button:disabled { opacity:.45; cursor:not-allowed; }
+    .primary { flex:1; color:#0b1710; background:var(--green); }
+    .primary:hover:not(:disabled) { background:#b0f0c5; transform:translateY(-1px); }
+    .secondary { color:var(--text); background:#263632; border:1px solid #3a5048; }
+    .result-card { display:flex; flex-direction:column; }
+    .result-empty { flex:1; min-height:300px; display:grid; place-items:center; text-align:center; border:1px solid #263833; border-radius:16px; background:#0e1715; padding:25px; }
+    .result-symbol { font-size:38px; margin-bottom:12px; opacity:.8; }
+    .result-empty strong { display:block; font-size:15px; }
+    .result-empty p { color:var(--muted); font-size:12px; line-height:1.6; max-width:250px; }
+    .result-content { display:none; }
+    .result-label { color:var(--muted); font-size:11px; letter-spacing:.16em; text-transform:uppercase; }
+    .prediction { font-size:36px; letter-spacing:-.04em; font-weight:800; margin:9px 0 4px; }
+    .prediction.fire { color:var(--red); }
+    .prediction.nofire { color:var(--green); }
+    .confidence-row { display:flex; justify-content:space-between; gap:12px; margin:26px 0 9px; font-size:13px; }
+    .confidence-row span:last-child { color:var(--green); font-weight:750; }
+    .bar { height:9px; border-radius:99px; background:#263632; overflow:hidden; }
+    .bar > div { height:100%; width:0; background:var(--green); border-radius:99px; transition:width .5s; }
+    .notice { margin-top:20px; border:1px solid #594b35; background:#282216; color:#d8c49b; border-radius:12px; padding:12px; font-size:11px; line-height:1.55; }
+    .error { color:#ff9999; font-size:12px; margin-top:12px; min-height:18px; }
+    .footer { color:#72847c; font-size:11px; line-height:1.6; margin-top:22px; text-align:center; }
+    @media (max-width:780px) { header { margin-bottom:38px; } .layout { grid-template-columns:1fr; } .card { padding:18px; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="brand"><div class="brand-mark">⌁</div><div>THE FIRELINE<small>WILDFIRE INTELLIGENCE</small></div></div>
+      <div class="status"><span class="dot" id="statusDot"></span><span id="apiStatus">API status not checked</span></div>
+    </header>
+
+    <section class="hero">
+      <div class="eyebrow">Visual detection · CNN prototype</div>
+      <h1>See the signal.<br><span>Catch the fire.</span></h1>
+      <p class="intro">Upload an image to run it through your trained FireCNN model. The backend returns the predicted class and model confidence.</p>
+    </section>
+
+    <section class="layout">
+      <div class="card">
+        <h2>Image input</h2>
+        <p class="sub">Choose a JPG, PNG or WebP image of a forest or outdoor scene.</p>
+        <label class="drop" id="dropZone" for="imageInput">
+          <div id="placeholder">
+            <div class="upload-icon">↑</div>
+            <strong>Drop an image here or browse</strong>
+            <span>JPG, PNG or WebP · Select one image</span>
+          </div>
+          <img id="preview" alt="Selected image preview" hidden />
+          <div class="file-name" id="fileName"></div>
+        </label>
+        <input id="imageInput" type="file" accept="image/jpeg,image/png,image/webp" />
+        <div class="actions">
+          <button class="primary" id="analyzeBtn" disabled>Analyze image</button>
+          <button class="secondary" id="clearBtn" type="button">Clear</button>
+        </div>
+        <div class="error" id="error"></div>
+      </div>
+
+      <div class="card result-card">
+        <h2>Detection result</h2>
+        <p class="sub">The result will appear here after analysis.</p>
+        <div class="result-empty" id="emptyState">
+          <div><div class="result-symbol">⌖</div><strong>Awaiting an image</strong><p>Select an image and choose Analyze image to request a prediction from the FastAPI backend.</p></div>
+        </div>
+        <div class="result-content" id="resultContent">
+          <div class="result-label">Model prediction</div>
+          <div class="prediction" id="prediction">—</div>
+          <div class="sub" id="resultDescription"></div>
+          <div class="confidence-row"><span>Model confidence</span><span id="confidence">—</span></div>
+          <div class="bar"><div id="confidenceBar"></div></div>
+          <div class="notice">Prototype output only. A CNN classification is not confirmation of an active wildfire. Verify alerts with reliable field or satellite evidence.</div>
+        </div>
+      </div>
+    </section>
+    <div class="footer">THE FIRELINE · Research prototype · Connects to FastAPI at http://127.0.0.1:8000</div>
+  </main>
+
+  <script>
+    const API_BASE = "";
+    const input = document.getElementById("imageInput");
+    const drop = document.getElementById("dropZone");
+    const preview = document.getElementById("preview");
+    const placeholder = document.getElementById("placeholder");
+    const fileName = document.getElementById("fileName");
+    const analyzeBtn = document.getElementById("analyzeBtn");
+    const errorBox = document.getElementById("error");
+    let selectedFile = null;
+    let previewUrl = null;
+
+    async function checkApi() {
+      const label = document.getElementById("apiStatus");
+      const dot = document.getElementById("statusDot");
+      try {
+        const response = await fetch(`${API_BASE}/`);
+        if (!response.ok) throw new Error("API unavailable");
+        label.textContent = "Backend connected";
+        dot.style.background = "#8ee0ad";
+      } catch {
+        label.textContent = "Backend offline";
+        dot.style.background = "#ff7777";
+      }
+    }
+
+    function setFile(file) {
+      errorBox.textContent = "";
+      if (!file) return;
+      const allowed = ["image/jpeg", "image/png", "image/webp"];
+      if (!allowed.includes(file.type)) {
+        errorBox.textContent = "Please select a JPG, PNG or WebP image.";
+        return;
+      }
+      selectedFile = file;
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      previewUrl = URL.createObjectURL(file);
+      preview.src = previewUrl;
+      preview.hidden = false;
+      placeholder.hidden = true;
+      fileName.textContent = file.name;
+      analyzeBtn.disabled = false;
+      document.getElementById("emptyState").style.display = "grid";
+      document.getElementById("resultContent").style.display = "none";
+    }
+
+    input.addEventListener("change", () => setFile(input.files[0]));
+    ["dragenter", "dragover"].forEach(eventName => drop.addEventListener(eventName, e => {
+      e.preventDefault(); drop.classList.add("drag");
+    }));
+    ["dragleave", "drop"].forEach(eventName => drop.addEventListener(eventName, e => {
+      e.preventDefault(); drop.classList.remove("drag");
+    }));
+    drop.addEventListener("drop", e => setFile(e.dataTransfer.files[0]));
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      selectedFile = null;
+      input.value = "";
+      preview.hidden = true;
+      preview.removeAttribute("src");
+      placeholder.hidden = false;
+      fileName.textContent = "";
+      analyzeBtn.disabled = true;
+      errorBox.textContent = "";
+      document.getElementById("emptyState").style.display = "grid";
+      document.getElementById("resultContent").style.display = "none";
+    });
+
+    analyzeBtn.addEventListener("click", async () => {
+      if (!selectedFile) return;
+      analyzeBtn.disabled = true;
+      analyzeBtn.textContent = "Analyzing…";
+      errorBox.textContent = "";
+      const formData = new FormData();
+      formData.append("file", selectedFile);
+
+      try {
+        const response = await fetch(`${API_BASE}/predict`, {
+          method: "POST",
+          body: formData
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "Prediction request failed.");
+
+        const isFire = String(data.prediction).toLowerCase() === "fire";
+        const prediction = document.getElementById("prediction");
+        prediction.textContent = isFire ? "FIRE DETECTED" : "NO FIRE DETECTED";
+        prediction.className = `prediction ${isFire ? "fire" : "nofire"}`;
+        document.getElementById("resultDescription").textContent =
+          `Inference completed on ${data.device || "backend"}.`;
+        const score = Number(data.confidence);
+        document.getElementById("confidence").textContent =
+          Number.isFinite(score) ? `${score.toFixed(2)}%` : "Unavailable";
+        document.getElementById("confidenceBar").style.width =
+          `${Math.max(0, Math.min(100, score || 0))}%`;
+        document.getElementById("emptyState").style.display = "none";
+        document.getElementById("resultContent").style.display = "block";
+      } catch (error) {
+        errorBox.textContent = error.message || "Could not reach the backend.";
+      } finally {
+        analyzeBtn.disabled = !selectedFile;
+        analyzeBtn.textContent = "Analyze image";
+      }
+    });
+
+    checkApi();
+  </script>
+</body>
+</html>

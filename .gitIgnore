@@ -1,0 +1,9 @@
+# Ignore the entire dataset folder
+dataset/
+data/
+
+# Or ignore specific large dataset file types
+*.csv
+*.zip
+*.tar.gz
+*.parquet
